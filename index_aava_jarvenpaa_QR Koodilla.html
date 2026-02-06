@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aava - Itsepalvelu</title>
+  <style>
+    :root{
+      --bg1:#f5f8ff;
+      --bg2:#ffffff;
+      --brand:#179cdb;
+      --brand2:#136da0;
+      --text:#0f172a;
+      --muted:#475569;
+      --card:#ffffff;
+      --border:rgba(15,23,42,.12);
+      --shadow:0 14px 50px rgba(2, 8, 23, .10);
+      --radius:22px;
+      --radius-sm:14px;
+      --ok-bg:#e8f7ea;
+      --ok-border:#bfe8c7;
+      --ok-text:#176a10;
+      --err-bg:#fdecee;
+      --err-border:#f4c2c7;
+      --err-text:#842029;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; padding: 0; }
+    body{
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background:
+        radial-gradient(1000px 600px at 20% 10%, rgba(23,156,219,.16), transparent 60%),
+        radial-gradient(900px 600px at 80% 30%, rgba(19,109,160,.14), transparent 55%),
+        linear-gradient(180deg, var(--bg1), #ffffff);
+      color: var(--text);
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+
+    .shell{
+      width: min(980px, 100%);
+      display: grid;
+      grid-template-columns: 1fr;
+      align-items: start;
+      gap: 18px;
+    }
+
+    .topbar{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 6px 0 6px;
+    }
+
+    .lang{
+      display:flex;
+      align-items:center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lang button{
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.85);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-weight: 700;
+      display:flex;
+      align-items:center;
+      gap: 8px;
+      transition: transform .08s ease, background .15s ease, border-color .15s ease;
+      box-shadow: 0 2px 10px rgba(2, 8, 23, .05);
+      white-space: nowrap;
+    }
+    .lang button:hover{ transform: translateY(-1px); }
+    .lang button.active{
+      border-color: rgba(23,156,219,.55);
+      background: rgba(23,156,219,.10);
+    }
+    .flag{ font-size: 18px; line-height: 1; }
+    .lang-label{ font-size: 13px; letter-spacing: .02em; }
+
+    .card{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before{
+      content:"";
+      position:absolute;
+      inset: -2px;
+      background:
+        radial-gradient(600px 220px at 15% 0%, rgba(23,156,219,.10), transparent 60%),
+        radial-gradient(520px 260px at 85% 12%, rgba(19,109,160,.08), transparent 55%);
+      pointer-events:none;
+    }
+
+    .card > *{ position: relative; }
+
+    .header{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction: column;
+      text-align:center;
+      gap: 10px;
+      padding: 6px 0 8px 0;
+    }
+
+    .logo{
+      width: min(240px, 65vw);
+      height: auto;
+      display:block;
+      margin: 6px auto 2px auto;
+    }
+
+    .title{
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 900;
+      color: var(--brand);
+      margin: 0;
+      letter-spacing: .01em;
+    }
+
+    .subtitle{
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .location-pill{
+      margin-top: 6px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(23,156,219,.28);
+      background: rgba(23,156,219,.08);
+      color: #155194;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .actions{
+      display:flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 0 2px 0;
+    }
+
+    .btn{
+      width: min(420px, 100%);
+      border: none;
+      border-radius: 16px;
+      padding: 14px 16px;
+      cursor: pointer;
+      font-weight: 900;
+      letter-spacing: .01em;
+      font-size: 16px;
+      transition: transform .08s ease, box-shadow .15s ease, background .15s ease, opacity .15s ease;
+      box-shadow: 0 8px 20px rgba(23,156,219,.14);
+      background: var(--brand);
+      color: #fff;
+    }
+    .btn:hover{ transform: translateY(-1px); background: var(--brand2); }
+    .btn.secondary{
+      background: rgba(15,23,42,.06);
+      color: var(--text);
+      box-shadow: none;
+      border: 1px solid var(--border);
+      font-weight: 800;
+    }
+    .btn.secondary:hover{
+      background: rgba(15,23,42,.09);
+      transform: translateY(-1px);
+    }
+
+    .notice{
+      width: min(720px, 100%);
+      margin: 14px auto 0 auto;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(15,23,42,.10);
+      background: rgba(255,255,255,.75);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .result{
+      width: min(720px, 100%);
+      margin: 14px auto 0 auto;
+      border-radius: 16px;
+      padding: 14px 14px;
+      border: 1px solid rgba(15,23,42,.10);
+      background: rgba(255,255,255,.85);
+      display:none;
+    }
+
+    .result.ok{
+      display:block;
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+      font-weight: 800;
+    }
+
+    .result.err{
+      display:block;
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+      font-weight: 800;
+    }
+
+    .appointments{
+      margin: 10px 0 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .appt{
+      background: rgba(255,255,255,.65);
+      border: 1px solid rgba(15,23,42,.08);
+      border-radius: 14px;
+      padding: 10px 12px;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .appt small{
+      display:block;
+      margin-top: 4px;
+      color: #155194;
+      font-weight: 800;
+    }
+
+    /* Modal */
+    .modal-backdrop{
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 8, 23, .55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .modal-backdrop.open{ display:flex; }
+
+    .modal{
+      width: min(560px, 100%);
+      background: #fff;
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 18px 60px rgba(2,8,23,.25);
+      overflow: hidden;
+    }
+    .modal-head{
+      padding: 16px 18px;
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(15,23,42,.08);
+      background:
+        radial-gradient(560px 220px at 15% 0%, rgba(23,156,219,.12), transparent 60%),
+        radial-gradient(520px 260px at 85% 12%, rgba(19,109,160,.10), transparent 55%);
+    }
+    .modal-title{
+      margin:0;
+      font-size: 16px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: .01em;
+    }
+    .modal-body{
+      padding: 16px 18px 18px 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .panel{
+      border: 1px solid rgba(15,23,42,.10);
+      border-radius: 18px;
+      padding: 14px;
+      background: rgba(248,250,252,.85);
+    }
+
+    .panel h3{
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    label{
+      display:block;
+      font-size: 13px;
+      color: #0f172a;
+      font-weight: 900;
+      margin: 10px 0 6px 0;
+    }
+
+    input[type="text"]{
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(15,23,42,.16);
+      background: #fff;
+      padding: 12px 12px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-align: center;
+      color: #0f172a;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    input[type="text"]:focus{
+      border-color: rgba(23,156,219,.65);
+      box-shadow: 0 0 0 4px rgba(23,156,219,.14);
+    }
+
+    .controls{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .btn.sm{
+      width: auto;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 900;
+      box-shadow: none;
+    }
+    .btn.sm.secondary{ box-shadow:none; }
+
+    .muted-line{
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div></div>
+      <div class="lang" aria-label="Language">
+        <button type="button" id="langFiBtn" class="active" aria-pressed="true">
+          <span class="flag" aria-hidden="true">🇫🇮</span><span class="lang-label">FI</span>
+        </button>
+        <button type="button" id="langSvBtn" aria-pressed="false">
+          <span class="flag" aria-hidden="true">🇸🇪</span><span class="lang-label">SV</span>
+        </button>
+        <button type="button" id="langEnBtn" aria-pressed="false">
+          <span class="flag" aria-hidden="true">🇬🇧</span><span class="lang-label">EN</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card" id="mainCard">
+      <div class="header">
+        <img src="aava_logo.png" alt="Aava" class="logo" />
+        <h1 class="title" id="titleText">Tervetuloa Aavaan</h1>
+        <p class="subtitle" id="subtitleText">Valitse toiminto jatkaaksesi.</p>
+        <div class="location-pill" id="locationPill">Olet nyt Aava Kampissa</div>
+      </div>
+
+      <div class="actions" id="startActions">
+        <button class="btn" type="button" id="checkInBtn">Ilmoittaudu</button>
+      </div>
+
+      <div class="notice" id="privacyNote"></div>
+
+      <div class="result" id="resultBox"></div>
+
+      <div class="actions" id="afterActions" style="display:none;">
+        <button class="btn" type="button" id="printBtn" style="display:none;"></button>
+        <button class="btn secondary" type="button" id="backBtn">Takaisin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: barcode reader (keyboard) + manual input -->
+  <div class="modal-backdrop" id="scannerBackdrop" role="dialog" aria-modal="true" aria-labelledby="scannerTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="scannerTitle">Tunnistautuminen</h2>
+        <button class="btn sm secondary" type="button" id="closeScannerBtn">Sulje</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="panel">
+          <h3 id="manualPanelTitle">Esitä viivakoodi lukijalle tai syötä henkilötunnus</h3>
+
+          <label for="manualHetu" id="manualLabel">Henkilötunnus (XXXXXX-XXXX)</label>
+          <input type="text" id="manualHetu" inputmode="text" autocomplete="off" placeholder="120688-987T" />
+
+          <!-- Hidden scan buffer: barcode/QR readers type here (kept off-screen) -->
+          <input type="text" id="scanBuffer" inputmode="text" autocomplete="off" aria-hidden="true" tabindex="-1"
+                 style="position:absolute; left:-10000px; top:auto; width:1px; height:1px; opacity:0; pointer-events:none;" />
+
+          <div class="controls">
+            <button class="btn sm" type="button" id="submitHetuBtn">Jatka</button>
+            <button class="btn sm secondary" type="button" id="clearHetuBtn">Tyhjennä</button>
+          </div>
+
+          <div class="muted-line" id="manualHint"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------------------------
+    // Config (location/site)
+    // ---------------------------
+    const DEFAULT_SITE = "Järvenpää";
+
+    function getSiteFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search || "");
+        const s = params.get("site");
+        if (s && s.trim()) return s.trim();
+      } catch (e) {}
+      return DEFAULT_SITE;
+    }
+
+    // ---------------------------
+    // i18n
+    // ---------------------------
+    const i18n = {
+      fi: {
+        title: "Tervetuloa Aava Järvenpäähän",
+        subtitle: "Valitse toiminto jatkaaksesi.",
+        locationPrefix: "Olet nyt Aava ",
+        actionCheckIn: "Ilmoittaudu",
+        back: "Takaisin",
+        privacy: "Aava kunnioittaa yksityisyyttäsi ja tietoturva ja henkilötietojen käsittely tapahtuu Aava:n tietosuojaasetuksen mukaisesti. Lisätietoja voit lukea https://www.aava.fi/asiakkaana/tietosuojaselosteet-ja-kayttoehdot/.",
+        modalTitle: "Tunnistautuminen",
+        close: "Sulje",
+        manualPanelTitle: "Esitä viivakoodi lukijalle tai syötä henkilötunnus",
+        manualLabel: "Henkilötunnus (XXXXXX-XXXX)",
+        continue: "Jatka",
+        clear: "Tyhjennä",
+        manualHint: "Voit lukea henkilötunnuksen viivakoodinlukijalla (syöttö + Enter) tai syöttää sen käsin.",
+        missingHetu: "Anna henkilötunnus.",
+        invalidHetu: "Henkilötunnus ei ole oikeassa muodossa.",
+        searching: "Haetaan varauksia...",
+        none: "Ei löytynyt varattuja tapaamisia.",
+        printTitle: "Tulostus",
+        printBtn: "Tulosta varauksesi tiedot",
+        receiptTitle: "Ilmoittautumiskuitti",
+        locationLine: "Toimipiste",
+        hetuLine: "Henkilötunnus",
+        checkInIdLine: "Ilmoittautumis-ID",
+        apptsTitle: "Varatut ajat",
+        wait: "Odota kutsua näytöltä tai odotustilassa.",
+        already: "Olet jo ilmoittautunut",
+        done: "Ilmoittautuminen vastaanotettu",
+        selectAppt: "Valitse aika",
+        checkInBtn: "Ilmoittaudu",
+        checkingIn: "Ilmoittaudutaan..."
+      },
+      sv: {
+        title: "Välkommen till Aava",
+        subtitle: "Välj en funktion för att fortsätta.",
+        locationPrefix: "Du är nu på Aava ",
+        actionCheckIn: "Anmäl dig",
+        back: "Tillbaka",
+        privacy: "Aava respekterar din integritet. Informationssäkerhet och behandling av personuppgifter sker enligt Aavas dataskyddspolicy. Mer information: https://www.aava.fi/asiakkaana/tietosuojaselosteet-ja-kayttoehdot/.",
+        modalTitle: "Identifiering",
+        close: "Stäng",
+        manualPanelTitle: "Visa streckkodsläsaren eller ange personbeteckning",
+        manualLabel: "Personbeteckning (XXXXXX-XXXX)",
+        continue: "Fortsätt",
+        clear: "Rensa",
+        manualHint: "Du kan läsa in koden med streckkodsläsare (inmatning + Enter) eller skriva in den manuellt.",
+        missingHetu: "Ange personbeteckning.",
+        invalidHetu: "Personbeteckningen har fel format.",
+        searching: "Söker bokningar...",
+        none: "Inga bokade besök hittades.",
+        printTitle: "Utskrift",
+        printBtn: "Skriv ut bokningsuppgifter",
+        receiptTitle: "Incheckningskvitto",
+        locationLine: "Mottagning",
+        hetuLine: "Personbeteckning",
+        checkInIdLine: "Inchecknings-ID",
+        apptsTitle: "Bokade tider",
+        wait: "Vänta på att bli kallad på skärmen eller i väntrummet.",
+        already: "Du är redan incheckad",
+        done: "Incheckning mottagen",
+        selectAppt: "Välj tid",
+        checkInBtn: "Anmäl dig",
+        checkingIn: "Checkar in..."
+      },
+      en: {
+        title: "Welcome to Aava",
+        subtitle: "Choose an action to continue.",
+        locationPrefix: "You are now at Aava ",
+        actionCheckIn: "Check in",
+        back: "Back",
+        privacy: "Aava respects your privacy. Information security and processing of personal data follow Aava’s privacy policy. More information: https://www.aava.fi/asiakkaana/tietosuojaselosteet-ja-kayttoehdot/.",
+        modalTitle: "Identification",
+        close: "Close",
+        manualPanelTitle: "Present the barcode reader or enter your personal ID",
+        manualLabel: "Personal identity code (XXXXXX-XXXX)",
+        continue: "Continue",
+        clear: "Clear",
+        manualHint: "You can scan using a barcode reader (input + Enter) or type the code manually.",
+        missingHetu: "Please enter the code.",
+        invalidHetu: "The code format is not valid.",
+        searching: "Searching appointments...",
+        none: "No booked appointments found.",
+        printTitle: "Printing",
+        printBtn: "Print booking details",
+        receiptTitle: "Check-in receipt",
+        locationLine: "Location",
+        hetuLine: "Personal ID",
+        checkInIdLine: "Check-in ID",
+        apptsTitle: "Booked appointments",
+        wait: "Please wait to be called on the screen or in the waiting area.",
+        already: "You are already checked in",
+        done: "Check-in received",
+        selectAppt: "Select an appointment",
+        checkInBtn: "Check in",
+        checkingIn: "Checking in..."
+      }
+    };
+
+    let currentLang = "fi";
+
+    function setLang(lang) {
+      if (!i18n[lang]) return;
+      currentLang = lang;
+
+      const fiBtn = document.getElementById("langFiBtn");
+      const svBtn = document.getElementById("langSvBtn");
+      const enBtn = document.getElementById("langEnBtn");
+
+      fiBtn.classList.toggle("active", lang === "fi");
+      svBtn.classList.toggle("active", lang === "sv");
+      enBtn.classList.toggle("active", lang === "en");
+
+      fiBtn.setAttribute("aria-pressed", lang === "fi" ? "true" : "false");
+      svBtn.setAttribute("aria-pressed", lang === "sv" ? "true" : "false");
+      enBtn.setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+
+      const t = i18n[lang];
+      document.documentElement.lang = lang === "sv" ? "sv" : (lang === "en" ? "en" : "fi");
+
+      document.getElementById("titleText").textContent = t.title;
+      document.getElementById("subtitleText").textContent = t.subtitle;
+      document.getElementById("checkInBtn").textContent = t.actionCheckIn;
+      document.getElementById("backBtn").textContent = t.back;
+      document.getElementById("printBtn").textContent = t.printBtn;
+
+      document.getElementById("privacyNote").textContent = t.privacy;
+
+      document.getElementById("scannerTitle").textContent = t.modalTitle;
+      document.getElementById("closeScannerBtn").textContent = t.close;
+
+      document.getElementById("manualPanelTitle").textContent = t.manualPanelTitle;
+      document.getElementById("manualLabel").textContent = t.manualLabel;
+      document.getElementById("submitHetuBtn").textContent = t.continue;
+      document.getElementById("clearHetuBtn").textContent = t.clear;
+      document.getElementById("manualHint").textContent = t.manualHint;
+
+      const site = getSiteFromUrl();
+      document.getElementById("locationPill").textContent = t.locationPrefix + site;
+    }
+
+    document.getElementById("langFiBtn").addEventListener("click", () => setLang("fi"));
+    document.getElementById("langSvBtn").addEventListener("click", () => setLang("sv"));
+    document.getElementById("langEnBtn").addEventListener("click", () => setLang("en"));
+
+    // ---------------------------
+    // Backend integration
+    // ---------------------------
+    const CONFIG = {
+      API_BASE: "",
+      APPOINTMENTS_PATH: "/aava/api/appointments",
+      CHECKIN_PATH: "/aava/api/checkin",
+      API_KEY: "",
+      API_KEY_HEADER: "x-api-key",
+      API_KEY_PREFIX: ""
+    };
+
+    function buildUrl(path) {
+      if (!path) return "";
+      if (!CONFIG.API_BASE) return path;
+      const base = CONFIG.API_BASE.endsWith("/") ? CONFIG.API_BASE.slice(0, -1) : CONFIG.API_BASE;
+      const p = path.startsWith("/") ? path : ("/" + path);
+      return base + p;
+    }
+
+    async function apiPostJson(path, payload){
+      const url = buildUrl(path);
+      const headers = { "Content-Type": "application/json" };
+      if (CONFIG.API_KEY && CONFIG.API_KEY_HEADER) {
+        headers[CONFIG.API_KEY_HEADER] = (CONFIG.API_KEY_PREFIX || "") + CONFIG.API_KEY;
+      }
+      const res = await fetch(url, {
+        method: "POST",
+        headers: headers,
+        body: JSON.stringify(payload || {})
+      });
+      let data = null;
+      try { data = await res.json(); } catch (e) { data = null; }
+      return { status: res.status, data: data };
+    }
+
+    async function getAppointmentsOnly(hetu, siteName) {
+      const h = String(hetu || "").trim();
+      if (!h) return { ok: false, error: "Henkilötunnus puuttuu." };
+
+      const payload = {
+        ssn: h,
+        lang: String(currentLang || "fi"),
+        site: String(siteName || "")
+      };
+
+      try {
+        const r = await apiPostJson(CONFIG.APPOINTMENTS_PATH, payload);
+        if (r.status >= 400) {
+          const msg = (r.data && (r.data.message || r.data.error)) ? (r.data.message || r.data.error) : ("HTTP " + r.status);
+          return { ok: false, error: msg };
+        }
+        const d = r.data || {};
+        const appts = d.appointments || [];
+        return { ok: true, patientName: d.patientName || d.name || "", appointments: appts };
+      } catch (e) {
+        return { ok: false, error: "Network error" };
+      }
+    }
+
+    async function checkInByAppointmentId(appointmentId) {
+      const ctx = window.__demoCtx || {};
+      const ssn = String(ctx.hetu || "").trim();
+      if (!ssn) return { ok: false, error: "Henkilötunnus puuttuu." };
+
+      const payload = {
+        appointmentId: appointmentId,
+        ssn: ssn,
+        lang: String(currentLang || "fi")
+      };
+
+      try {
+        const r = await apiPostJson(CONFIG.CHECKIN_PATH, payload);
+        const d = r.data || {};
+        if (r.status === 200) return { ok: true, status: "CHECKED_IN", data: d };
+        if (r.status === 409) return { ok: true, status: "ALREADY_CHECKED_IN", data: d };
+        const msg = (d && (d.message || d.error)) ? (d.message || d.error) : ("HTTP " + r.status);
+        return { ok: false, error: msg, data: d };
+      } catch (e) {
+        return { ok: false, error: "Network error" };
+      }
+    }
+
+    // ---------------------------
+    // HETU helpers (no regex)
+    // ---------------------------
+    function isDigit(ch){
+      const c = ch.charCodeAt(0);
+      return c >= 48 && c <= 57;
+    }
+    function isLetter(ch){
+      const c = ch.toUpperCase().charCodeAt(0);
+      return c >= 65 && c <= 90;
+    }
+    function isCenturyChar(ch){
+      return ch === "-" || ch === "+" || ch.toUpperCase() === "A";
+    }
+    function isHetuCharAllowed(ch){
+      return isDigit(ch) || isLetter(ch) || ch === "-" || ch === "+";
+    }
+
+    
+    // --- QR/MRZ → HETU tunnistus (ei regexiä) ---
+    let autoProceedTimerId = null;
+    let autoProceedLockedValue = "";
+
+    function looksLikeScanPayload(s){
+      if (!s) return false;
+      const v = String(s).toUpperCase();
+      // tyypillisiä MRZ/QR -payloadin merkkejä
+      if (v.indexOf("SMB") !== -1) return true;
+      if (v.indexOf("MRZ") !== -1) return true;
+      if (v.indexOf("V2") !== -1 && v.indexOf("/") !== -1) return true;
+      if (v.indexOf(":") !== -1) return true;
+      if (v.indexOf("/") !== -1) return true;
+      if (v.indexOf(".") !== -1) return true;
+      if (v.indexOf(" ") !== -1) return true;
+      return v.length > 18; // jos pitkä yhtenäinen merkkijono, oletetaan skannattu
+    }
+
+    function inferCenturyCharFromYY(yy){
+      // Käytännön oletus: 2000-luku → 'A' jos YY <= kuluvan vuoden YY, muuten 1900-luku → '-'
+      const now = new Date();
+      const curYY = now.getFullYear() % 100;
+      if (yy <= curYY) return "A";
+      return "-";
+    }
+
+    function isDigit(ch){
+      return ch >= "0" && ch <= "9";
+    }
+
+    function parseInt2(a,b){
+      return (a.charCodeAt(0) - 48) * 10 + (b.charCodeAt(0) - 48);
+    }
+
+    function isChecksumCharAllowed(ch){
+      if (!ch) return false;
+      if (isDigit(ch)) return true;
+      // sallitaan A-Y (käytännössä suomalainen tarkistemerkki kuuluu tähän joukkoon)
+      return ch >= "A" && ch <= "Y";
+    }
+
+    
+    function extractHetuFromScannedText(raw){
+      if (!raw) return "";
+      const s = String(raw).toUpperCase();
+      const n = s.length;
+
+      let best = "";
+      let bestScore = -999;
+
+      function charAtSafe(k){
+        if (k < 0 || k >= n) return "";
+        return s[k];
+      }
+
+      for (let i = 0; i + 10 < n; i++){
+        // etsitään 6 numeroa (DDMMYY)
+        const a0 = s[i], a1 = s[i+1], a2 = s[i+2], a3 = s[i+3], a4 = s[i+4], a5 = s[i+5];
+        if (!isDigit(a0) || !isDigit(a1) || !isDigit(a2) || !isDigit(a3) || !isDigit(a4) || !isDigit(a5)) continue;
+
+        const dd = parseInt2(a0,a1);
+        const mm = parseInt2(a2,a3);
+        const yy = parseInt2(a4,a5);
+
+        // perusrajat: estää MRZ-päivämäärätriggereitä kuten 208226...
+        if (dd < 1 || dd > 31) continue;
+        if (mm < 1 || mm > 12) continue;
+
+        let j = i + 6;
+
+        // ohita välilyönnit
+        while (j < n && s[j] === " ") j++;
+
+        // century char
+        let century = "";
+        if (j < n && isCenturyChar(s[j])) {
+          century = s[j];
+          j++;
+        } else {
+          century = inferCenturyCharFromYY(yy);
+        }
+
+        while (j < n && s[j] === " ") j++;
+
+        // seuraavat 3 numeroa + tarkiste
+        if (j + 3 >= n) continue;
+        if (!isDigit(s[j]) || !isDigit(s[j+1]) || !isDigit(s[j+2])) continue;
+
+        const indiv = s[j] + s[j+1] + s[j+2];
+        const checksum = s[j+3];
+        if (!isChecksumCharAllowed(checksum)) continue;
+
+        const candidate = "" + a0 + a1 + a2 + a3 + a4 + a5 + century + indiv + checksum;
+
+        // --- pisteytys: valitaan todennäköisin HETU ---
+        let score = 0;
+
+        // HETU esiintyy usein "....YYMMDDxxxx" -datassa; jos edeltävät 4 merkkiä ovat numeroita, nostetaan.
+        const p1 = charAtSafe(i-1), p2 = charAtSafe(i-2), p3 = charAtSafe(i-3), p4 = charAtSafe(i-4);
+        if (isDigit(p1)) score += 2;
+        if (isDigit(p1) && isDigit(p2) && isDigit(p3) && isDigit(p4)) score += 4;
+
+        // Jos HETU:n jälkeen tulee tyhjä/välilyönti tai erotin, nostetaan.
+        const after = charAtSafe(j+4);
+        if (after === "" || after === " " || after === "/" || after === "." || after === ":" ) score += 2;
+
+        // MRZ:ssä HETU on usein erotettu välilyönnillä ennen yksilöosaa (esim. 010962 091U). Jos välilyönti oli mukana, nostetaan.
+        const between = charAtSafe(i+6);
+        if (between === " ") score += 1;
+
+        // Vältä hyvin varhaisia osumia: jos i on hyvin alussa mutta merkkijono on pitkä, pieni miinus
+        if (i < 6 && n > 30) score -= 1;
+
+        if (score > bestScore) {
+          bestScore = score;
+          best = candidate;
+        }
+      }
+      return best;
+    }
+
+
+    function clearAutoProceed(){
+      if (autoProceedTimerId) {
+        clearTimeout(autoProceedTimerId);
+        autoProceedTimerId = null;
+      }
+      autoProceedLockedValue = "";
+    }
+
+    function scheduleAutoProceed(hetuValue){
+      clearAutoProceed();
+      autoProceedLockedValue = hetuValue;
+
+      autoProceedTimerId = setTimeout(() => {
+        autoProceedTimerId = null;
+
+        const current = normalizeHetuInput(manualHetu.value);
+        // jos käyttäjä on muuttanut kenttää, ei edetä automaattisesti
+        if (current !== autoProceedLockedValue) return;
+
+        if (!isValidHetuFormat(current)) {
+          showResultErr(i18n[currentLang].invalidHetu);
+          return;
+        }
+
+        closeScanner();
+        checkInWithHetu(current);
+      }, 5000);
+    }
+
+function normalizeHetuInput(raw){
+      if (!raw) return "";
+      const upper = String(raw).toUpperCase();
+      let kept = "";
+      for (let i=0;i<upper.length;i++){
+        const ch = upper[i];
+        if (isHetuCharAllowed(ch)) kept += ch;
+      }
+
+      // jos century-merkki puuttuu, päätellään '-' vs 'A' (2000-luku)
+      if (kept.length >= 7) {
+        const ch6 = kept[6];
+        if (!isCenturyChar(ch6)) {
+          const yy1 = kept[4];
+          const yy2 = kept[5];
+          let yy = 0;
+          if (isDigit(yy1) && isDigit(yy2)) {
+            yy = (yy1.charCodeAt(0) - 48) * 10 + (yy2.charCodeAt(0) - 48);
+          }
+          const c = inferCenturyCharFromYY(yy);
+          kept = kept.slice(0,6) + c + kept.slice(6);
+        }
+      }
+
+      if (kept.length > 11) kept = kept.slice(0,11);
+      return kept;
+    }
+
+    function isValidHetuFormat(s){
+      if (!s || s.length !== 11) return false;
+      for (let i=0;i<6;i++){
+        if (!isDigit(s[i])) return false;
+      }
+      if (!isCenturyChar(s[6])) return false;
+      for (let i=7;i<10;i++){
+        if (!isDigit(s[i])) return false;
+      }
+      if (!(isDigit(s[10]) || isLetter(s[10]))) return false;
+      return true;
+    }
+
+    // ---------------------------
+    // Time formatting (UTC -> Europe/Helsinki)
+    // ---------------------------
+    function formatIsoToHelsinki(iso){
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      try {
+        return d.toLocaleString("fi-FI", {
+          timeZone: "Europe/Helsinki",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } catch (e) {
+        return d.toLocaleString();
+      }
+    }
+
+    // ---------------------------
+    // UI state
+    // ---------------------------
+    const resultBox = document.getElementById("resultBox");
+    const afterActions = document.getElementById("afterActions");
+
+    function showResultOk(html){
+      resultBox.className = "result ok";
+      resultBox.innerHTML = html;
+      resultBox.style.display = "block";
+      afterActions.style.display = "flex";
+      document.getElementById("startActions").style.display = "none";
+      document.getElementById("printBtn").style.display = "inline-block";
+    }
+    function showResultErr(text){
+      resultBox.className = "result err";
+      resultBox.textContent = text;
+      resultBox.style.display = "block";
+      afterActions.style.display = "flex";
+      document.getElementById("printBtn").style.display = "none";
+      document.getElementById("startActions").style.display = "flex";
+    }
+    function clearResult(){
+      resultBox.className = "result";
+      resultBox.innerHTML = "";
+      resultBox.style.display = "none";
+      afterActions.style.display = "none";
+      document.getElementById("printBtn").style.display = "none";
+    }
+
+    function resetToStart(){
+      try { closeScanner(); } catch (e) {}
+      clearResult();
+      document.getElementById("startActions").style.display = "flex";
+      try { window.__demoCtx = null; } catch (e) {}
+      try { document.getElementById("checkInBtn").focus(); } catch (e) {}
+    }
+
+    // ---------------------------
+    // Modal open/close
+    // ---------------------------
+    const scannerBackdrop = document.getElementById("scannerBackdrop");
+    function openScanner(){
+      clearResult();
+      clearAutoProceed();
+
+      // Tyhjennä kentät
+      const manual = document.getElementById("manualHetu");
+      const buf = document.getElementById("scanBuffer");
+      manual.value = "";
+      if (buf) buf.value = "";
+
+      scannerBackdrop.classList.add("open");
+
+      // Fokusoi piilotettuun puskuriin, jotta lukija ei kirjoita näkyvään kenttään
+      if (buf) {
+        buf.focus();
+      } else {
+        manual.focus();
+      }
+    }
+    function closeScanner(){
+      clearAutoProceed();
+      const buf = document.getElementById("scanBuffer");
+      if (buf) buf.value = "";
+      scannerBackdrop.classList.remove("open");
+    }
+
+    document.getElementById("checkInBtn").addEventListener("click", openScanner);
+    document.getElementById("closeScannerBtn").addEventListener("click", closeScanner);
+    scannerBackdrop.addEventListener("click", (e) => {
+      if (e.target === scannerBackdrop) closeScanner();
+    });
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      resetToStart();
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => {
+      try { window.print(); } catch (e) {}
+    });
+
+    // ---------------------------
+    // Appointment check + selection + receipt
+    // ---------------------------
+    async function checkInWithHetu(hetu){
+      const t = i18n[currentLang];
+      clearResult();
+      showResultOk(t.searching);
+
+      const site = getSiteFromUrl();
+      const resp = await getAppointmentsOnly(hetu, site);
+
+      if (!resp || resp.ok === false) {
+        const msg = resp && resp.error ? resp.error : "Error";
+        showResultErr(msg);
+        return;
+      }
+
+      const appts = resp.appointments || [];
+      if (!appts || appts.length === 0) {
+        showResultErr(t.none);
+        return;
+      }
+
+      window.__demoCtx = {
+        hetu: hetu,
+        site: site,
+        patientName: resp.patientName || "",
+        appointments: appts
+      };
+
+      if (appts.length === 1) {
+        const id = appts[0].appointmentId || appts[0].id || appts[0].appointment_id;
+        if (!id) {
+          showResultErr("appointmentId missing");
+          return;
+        }
+        await checkInSelected(Number(id));
+        return;
+      }
+
+      showResultOk(renderSelectAndCheckIn(appts, t));
+    }
+
+    function formatTimeLabel(v){
+      const startIso = v.startDate || v.startTime || v.start || v.time || v.aika || "";
+      if (!startIso) return "";
+      const s = String(startIso);
+      if (s.length >= 16 && s.indexOf("T") === 10) return formatIsoToHelsinki(s);
+      return s;
+    }
+
+    function formatServiceLabel(v){
+      const service = v.serviceName || v.service || v.palvelu || "";
+      if (service) return String(service);
+
+      const loc = v.location || "";
+      const room = v.roomNumber || "";
+      if (loc && room) return String(loc) + " • " + String(room);
+      if (loc) return String(loc);
+      if (room) return String(room);
+      return "";
+    }
+
+    function renderSelectAndCheckIn(appts, t){
+      let html = '<div class="result-ok">';
+      html += '<div style="font-weight:900;font-size:18px;margin-bottom:8px;">' + escapeHtml(t.selectAppt) + '</div>';
+      html += '<ul class="appointments">';
+      for (let i=0;i<appts.length;i++){
+        const v = appts[i];
+        const id = v.appointmentId || v.id || v.appointment_id;
+        const time = formatTimeLabel(v);
+        const service = formatServiceLabel(v);
+        html += '<li class="appt">';
+        html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">';
+        html += '<div><div style="font-weight:900;">' + escapeHtml(time) + '</div><small>' + escapeHtml(service) + '</small></div>';
+        html += '<button class="btn sm" type="button" onclick="checkInSelected(' + Number(id) + ')">' + escapeHtml(t.checkInBtn) + '</button>';
+        html += '</div></li>';
+      }
+      html += '</ul></div>';
+      return html;
+    }
+
+    async function checkInSelected(appointmentId){
+      const t = i18n[currentLang];
+      const ctx = window.__demoCtx || {};
+      const hetu = String(ctx.hetu || "").trim();
+      const site = ctx.site || getSiteFromUrl();
+      const appts = ctx.appointments || [];
+      const patientName = ctx.patientName || "";
+
+      clearResult();
+      showResultOk(t.checkingIn);
+
+      const checkResp = await checkInByAppointmentId(appointmentId);
+      if (!checkResp || checkResp.ok === false) {
+        const msg = checkResp && checkResp.error ? checkResp.error : "Error";
+        showResultErr(msg);
+        return;
+      }
+
+      const nameLine = patientName ? ('<div style="font-size:14px;opacity:.9;color:#0f172a;">' + escapeHtml(patientName) + '</div>') : "";
+
+      let list = '<ul class="appointments">';
+      for (let i=0;i<appts.length;i++){
+        const v = appts[i];
+        const time = formatTimeLabel(v);
+        const service = formatServiceLabel(v);
+        list += '<li class="appt">' + escapeHtml(time) + '<small>' + escapeHtml(service) + '</small></li>';
+      }
+      list += '</ul>';
+
+      const checkInId = (checkResp.data && (checkResp.data.checkInId || checkResp.data.id)) ? String(checkResp.data.checkInId || checkResp.data.id) : "";
+      const statusText = checkResp.status === "ALREADY_CHECKED_IN" ? t.already : t.done;
+
+      const receiptHtml =
+        '<div class="print-area">' +
+          '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:10px;">' +
+            '<div>' +
+              '<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.75;margin-bottom:4px;">' + escapeHtml(t.printTitle) + '</div>' +
+              '<div style="font-size:20px;font-weight:1000;margin-bottom:6px;">' + escapeHtml(statusText) + '</div>' +
+              nameLine +
+              '<div style="font-size:14px;opacity:.9;">' + escapeHtml(t.locationLine) + ': <strong>' + escapeHtml(site) + '</strong></div>' +
+              '<div style="font-size:14px;opacity:.9;">' + escapeHtml(t.hetuLine) + ': <strong>' + escapeHtml(hetu) + '</strong></div>' +
+              (checkInId ? ('<div style="font-size:14px;opacity:.9;">' + escapeHtml(t.checkInIdLine) + ': <strong>' + escapeHtml(checkInId) + '</strong></div>') : '') +
+            '</div>' +
+            '<div style="text-align:right;font-size:12px;opacity:.75;">' + new Date().toLocaleString("fi-FI", { timeZone: "Europe/Helsinki" }) + '</div>' +
+          '</div>' +
+          '<div class="card" style="padding:14px;">' +
+            '<div style="font-weight:900;margin-bottom:8px;">' + escapeHtml(t.apptsTitle) + '</div>' +
+            list +
+            '<div style="margin-top:10px;font-size:14px;opacity:.9;">' + escapeHtml(t.wait) + '</div>' +
+          '</div>' +
+        '</div>';
+
+      showResultOk(receiptHtml);
+    }
+
+    function escapeHtml(s){
+      if (s === null || s === undefined) return "";
+      return String(s)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    // ---------------------------
+    // Manual input (and barcode reader input)
+    // ---------------------------
+    const manualHetu = document.getElementById("manualHetu");
+
+    manualHetu.addEventListener("input", () => {
+      // jos käyttäjä muokkaa, perutaan mahdollinen automaattinen eteneminen
+      if (autoProceedLockedValue) clearAutoProceed();
+
+      const before = manualHetu.value;
+      const formatted = normalizeHetuInput(before);
+      if (formatted !== before) manualHetu.value = formatted;
+    });
+
+    // (poistettu) focus ei enää peru automaattista etenemistä
+
+    document.getElementById("clearHetuBtn").addEventListener("click", () => {
+      clearAutoProceed();
+      manualHetu.value = "";
+      const buf = document.getElementById("scanBuffer");
+      if (buf) buf.value = "";
+      manualHetu.focus();
+    });
+
+    function submitManual(){
+      const t = i18n[currentLang];
+      const raw = manualHetu.value;
+
+      // Jos lukija syötti koko QR/MRZ -payloadin, poimi siitä HETU ensin
+      if (looksLikeScanPayload(raw)) {
+        const extracted = extractHetuFromScannedText(raw);
+        if (extracted) {
+          manualHetu.value = extracted; // näytä käyttäjälle tarkistusta varten
+
+          // 5 sek viive ennen etenemistä, jotta käyttäjä ehtii varmistaa HETU:n
+          scheduleAutoProceed(extracted);
+          return;
+        }
+      }
+
+      const value = normalizeHetuInput(raw);
+      if (!value) {
+        showResultErr(t.missingHetu);
+        closeScanner();
+        return;
+      }
+      if (!isValidHetuFormat(value)) {
+        showResultErr(t.invalidHetu);
+        closeScanner();
+        return;
+      }
+
+      clearAutoProceed();
+      closeScanner();
+      checkInWithHetu(value);
+    }
+
+    document.getElementById("submitHetuBtn").addEventListener("click", submitManual);
+
+    
+    // ---------------------------
+    // Scan buffer (hidden) - lukija kirjoittaa tänne
+    // ---------------------------
+    const scanBuffer = document.getElementById("scanBuffer");
+    const submitHetuBtn = document.getElementById("submitHetuBtn");
+
+    function setManualHintTemp(message){
+      const el = document.getElementById("manualHint");
+      if (!el) return;
+      el.textContent = message;
+    }
+
+
+    function handleScannedPayload(payload){
+      const raw = String(payload || "");
+      const extracted = extractHetuFromScannedText(raw);
+
+      // Tyhjennetään puskuri heti, ettei data jää mihinkään näkyviin
+      if (scanBuffer) scanBuffer.value = "";
+
+      if (extracted) {
+        const norm = normalizeHetuInput(extracted);
+        manualHetu.value = norm;   // näytetään vain HETU (normalisoitu)
+        scheduleAutoProceed(norm); // 5 s viive ennen etenemistä
+        setManualHintTemp("HETU tunnistettu. Tarkista ja paina Jatka.");
+        manualHetu.blur();             // ettei lukija jatka tähän
+
+        // Automaattinen eteneminen 5 sekunnin kuluttua.
+        // HUOM: Emme fokusoida Jatka-painiketta heti, koska osa lukijoista lähettää Enterin
+        // ja fokusoitu painike voisi aktivoitua saman tien (näyttäisi "salaman nopealta").
+        // Painike jää näkyviin käyttäjälle, mutta fokus pidetään poissa siitä.
+        // scheduleAutoProceed tehdään norm-arvolla yllä
+
+        // Näytetään HETU ja annetaan käyttäjälle mahdollisuus tarkistaa (fokus kenttään, ei painikkeeseen)
+        setTimeout(() => {
+          try {
+            manualHetu.focus();
+            manualHetu.setSelectionRange(0, manualHetu.value.length);
+          } catch (e) {}
+        }, 50);
+      } else {
+        // jos HETU:a ei löydy, jätetään käyttäjä manuaalisyöttöön
+        manualHetu.focus();
+      }
+    }
+
+    if (scanBuffer) {
+      // Lukija syöttää tekstin ja Enterin → käsitellään payload Enterillä
+      scanBuffer.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleScannedPayload(scanBuffer.value);
+        }
+      });
+
+      // Jos lukija ei lähetä Enteriä luotettavasti, varmistetaan myös input-eventillä:
+      // kun payload näyttää skannatulta ja HETU löytyy, siistitään heti.
+      
+      // Jos lukija ei lähetä Enteriä luotettavasti, käytetään debouncea:
+      // käsitellään payload vasta kun syöttö on ollut hetken (120 ms) hiljaa.
+      let scanDebounceId = null;
+
+      scanBuffer.addEventListener("input", () => {
+        const v = scanBuffer.value;
+        if (!v) return;
+
+        // Älä yritä liian lyhyestä pätkästä (estää virheellisiä osumia "puuta heinää")
+        if (v.length < 18) return;
+
+        if (scanDebounceId) clearTimeout(scanDebounceId);
+        scanDebounceId = setTimeout(() => {
+          scanDebounceId = null;
+          handleScannedPayload(scanBuffer.value);
+        }, 120);
+      });
+
+    }
+
+
+// Viivakoodinlukija syöttää usein Enterin lopuksi → käsitellään se
+    manualHetu.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitManual();
+      }
+    });
+
+    // Init
+    (function init(){
+      setLang("fi");
+      const t = i18n[currentLang];
+      document.getElementById("locationPill").textContent = t.locationPrefix + getSiteFromUrl();
+    })();
+  </script>
+</body>
+</html>
